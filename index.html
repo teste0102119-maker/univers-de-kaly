@@ -468,7 +468,7 @@ root.addEventListener('click',e=>{
  const rect=root.getBoundingClientRect();let x=e.clientX-rect.left,y=e.clientY-rect.top;
  if(current===0){
    const side=Math.max(w,h);
-   const sx=w/2-side*.149,sy=h/2-side*.021;
+   const ax=-side*.149*cam.zoom,ay=-side*.021*cam.zoom,cs=Math.cos(cam.tilt),sn=Math.sin(cam.tilt),sx=w/2+cam.dx+ax*cs-ay*sn,sy=h/2+cam.dy+ax*sn+ay*cs;
    if(Math.hypot(x-sx,y-sy)<Math.max(43,side*.046)){travel(1);return}
  }
  ripples.push({x,y,born:time});
@@ -488,10 +488,10 @@ $('#share').onclick=async()=>{
 function glow(x,y,r,alpha,rgb){
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+','+alpha+')');g.addColorStop(.28,'rgba('+rgb+','+alpha*.29+')');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
 }
-let nextRay=3.6;
+let nextRay=1.8;
 function ambient(){
  const rgb=scenes[current].rgb;
- if(time>nextRay&&!flight&&!reduced.matches){shoot(w*(.5+.45*Math.random()),h*(.11+Math.random()*.25));nextRay=time+6+Math.random()*5}
+ if(time>nextRay&&!flight&&!reduced.matches){shoot(w*(.5+.45*Math.random()),h*(.11+Math.random()*.25));nextRay=time+2.2+Math.random()*2.6}
  if(ray&&!reduced.matches&&!flight){
    const t=(time-ray.t)/1.4;
    if(t>1)ray=null;
@@ -510,7 +510,7 @@ function ambient(){
  }
  if(helper&&time>helper){helper=0;target.classList.remove('guide')}
 }
-let mx=0,my=0,tx=0,ty=0;
+let mx=0,my=0,tx=0,ty=0,cam={dx:0,dy:0,tilt:0,zoom:1};
 root.onpointermove=e=>{if(e.pointerType==='mouse'){tx=(e.clientX-root.offsetLeft)/w-.5;ty=e.clientY/h-.5}};
 function render(now){
  const dt=Math.max(0,Math.min(.1,(now-previous)/1000));previous=now;
@@ -527,16 +527,16 @@ function render(now){
   if(p>=1)finish();
  }
  mx+=(tx-mx)*.032;my+=(ty-my)*.032;
- const a=time*.27,dx=quiet?0:w*(.008*Math.sin(a)+mx*.013),dy=quiet?0:h*(.009*Math.cos(a*1.22)+my*.012);
- const tilt=quiet?0:.43*Math.sin(a*.7);
- view.style.transform='translate3d('+dx+'px,'+dy+'px,0) rotate('+tilt+'deg) scale('+(quiet?1:1.047+.007*Math.sin(a*.93))+')';
+ const a=time*.42,dx=quiet?0:w*(.021*Math.sin(a)+mx*.018),dy=quiet?0:h*(.017*Math.cos(a*1.22)+my*.014);
+ const tilt=quiet?0:1.25*Math.sin(a*.7),zoom=quiet?1:1.155+.03*Math.sin(a*.55); cam={dx,dy,tilt:tilt*Math.PI/180,zoom};
+ view.style.transform='translate3d('+dx+'px,'+dy+'px,0) rotate('+tilt+'deg) scale('+zoom+')';
  view.style.opacity=visibility;
  if(flight||p===1)document.body.style.setProperty('--outer-alpha',String(visibility));
  c.clearRect(0,0,w,h);
  const rgb=flight?flight.rgb.map((v,i)=>Math.round(v+(flight.to[i]-v)*smooth((p-.33)/.38))).join(','):scenes[current].rgb;
  if(warp>.005)glow(sourceX,sourceY,Math.max(w,h)*.55,.27*warp,rgb);
  const phase=quiet?0:time,spin=phase*.004,co=Math.cos(spin),si=Math.sin(spin);
- const speed=quiet?0:(.006+warp*1.52);
+ const speed=quiet?0:(.042+warp*1.52);
  const originX=w*.5+(sourceX-w*.5)*smooth(p/.22), originY=h*.5+(sourceY-h*.5)*smooth(p/.22);
  for(const s of particles){
   s.z-=speed*dt*s.k;if(s.z<.02)s.z+=1;
