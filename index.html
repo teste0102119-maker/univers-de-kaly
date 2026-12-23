@@ -294,7 +294,7 @@ h1.kaly{font-size:min(9.3vw,5.2vh,4.2rem);font-size:min(9.3cqw,5.2dvh,4.2rem);wh
       <button class="round" id="sound" aria-label="Activer le son" title="Activer le son" aria-pressed="false">
         <svg viewBox="0 0 24 24"><g class="waves"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4"/></g><path class="mute" d="M3 10v4m4.5-6v8M12 6v12m4.5-10v8M21 10v4M3 3l18 18"/></svg>
       </button>
-      <button class="round" id="share" aria-label="Partager le jeu" title="Partager le jeu"><svg viewBox="0 0 24 24"><path d="M12 14V2.8m-4.1 4L12 2.6l4.1 4.2M7 10H5.4A1.4 1.4 0 0 0 4 11.4v8.2A1.4 1.4 0 0 0 5.4 21h13.2a1.4 1.4 0 0 0 1.4-1.4v-8.2a1.4 1.4 0 0 0-1.4-1.4H17"/></svg></button>
+      
     </div>
   </header>
   <section id="caption" aria-live="polite">
@@ -399,7 +399,7 @@ const audio=(()=>{
 const $=s=>document.querySelector(s),root=$('#space'),view=$('#view'),target=$('#star'),hint=$('#hint');
 const layers=[...document.querySelectorAll('.world')],stops=[...document.querySelectorAll('.stop')];
 ['anneaux','glace','braise'].forEach((name,i)=>document.body.style.setProperty('--'+name,'url('+layers[i].src+')'));
-if(!/^https?:$/.test(location.protocol))document.querySelector('#share').hidden=true;
+
 const scenes=[
  {name:'Orélia',rgb:'255,207,129',pos:[.22,.304],mobile:[.26,.265]},
  {name:'Boréa',rgb:'156,232,255',pos:[.678,.53],mobile:[.74,.51]},
@@ -477,14 +477,6 @@ root.addEventListener('click',e=>{
 });
 function shoot(x,y){ray={x,y,t:time}}
 const finger=$('#finger');try{if(!localStorage.getItem('kaly-joue'))finger.removeAttribute('hidden')}catch{finger.removeAttribute('hidden')} function fingerDone(){finger.setAttribute('hidden','');try{localStorage.setItem('kaly-joue','1')}catch{}} let noticeTimer;
-$('#share').onclick=async()=>{
- const url=new URL('./',location.href).href;
- if(navigator.share){try{await navigator.share({title:document.title,url});return}catch(err){if(err.name==='AbortError')return}}
- try{await navigator.clipboard.writeText(url);
- const note=$('#notice');note.textContent='Lien copié';note.className='show';
- clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>note.className='',2300);
- }catch{window.prompt('Lien du jeu',url)}
-};
 function glow(x,y,r,alpha,rgb){
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+','+alpha+')');g.addColorStop(.28,'rgba('+rgb+','+alpha*.29+')');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
 }
